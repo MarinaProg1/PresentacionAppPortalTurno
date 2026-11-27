@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal de Salud Municipal - Guía de Arquitectura y Flujo Operativo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f4c81;
+            --primary-dark: #093154;
+            --primary-light: #e8f1f8;
+            --accent: #0d9488;
+            --accent-light: #f0fdfa;
+            --bg-body: #f4f6f9;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --warning-bg: #fffbeb;
+            --warning-border: #f59e0b;
+            --warning-text: #92400e;
+            --todo-bg: #f8fafc;
+            --todo-border: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.65;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar de Navegación para Exposición */
+        .sidebar {
+            width: 280px;
+            background: var(--primary-dark);
+            color: #ffffff;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.08);
+            z-index: 100;
+        }
+
+        .brand {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            padding-bottom: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .brand-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            background: var(--accent);
+            color: #fff;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+        }
+
+        .brand h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .brand p {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-top: 0.3rem;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .nav-links a {
+            display: block;
+            color: #e2e8f0;
+            text-decoration: none;
+            padding: 0.65rem 0.9rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            transform: translateX(3px);
+        }
+
+        .sidebar-footer {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            padding-top: 1rem;
+        }
+
+        /* Contenido Principal */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2.5rem 3.5rem;
+            max-width: 1150px;
+        }
+
+        header.hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2.5rem 3rem;
+            border-radius: 16px;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 10px 25px -5px rgba(15, 76, 129, 0.25);
+        }
+
+        header.hero h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+            letter-spacing: -0.02em;
+        }
+
+        header.hero p {
+            font-size: 1.05rem;
+            color: #e2e8f0;
+            max-width: 720px;
+        }
+
+        /* Secciones */
+        section {
+            background: var(--bg-card);
+            border-radius: 14px;
+            padding: 2.25rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .section-number {
+            background: var(--primary);
+            color: white;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .section-header h2 {
+            font-size: 1.4rem;
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        h3 {
+            font-size: 1.12rem;
+            color: var(--primary);
+            margin: 1.5rem 0 0.75rem;
+            font-weight: 600;
+        }
+
+        h3:first-of-type {
+            margin-top: 0.5rem;
+        }
+
+        ul.clean-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            margin-bottom: 1.2rem;
+        }
+
+        ul.clean-list li {
+            position: relative;
+            padding-left: 1.4rem;
+        }
+
+        ul.clean-list li::before {
+            content: "•";
+            position: absolute;
+            left: 0.2rem;
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.2rem;
+            line-height: 1.4;
+        }
+
+        code {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 0.15rem 0.45rem;
+            border-radius: 5px;
+            font-size: 0.88em;
+            font-weight: 600;
+        }
+
+        /* Stack Tecnológico Cards */
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .tech-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-top: 4px solid var(--primary);
+        }
+
+        .tech-card.frontend {
+            border-top-color: var(--accent);
+        }
+
+        .tech-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .tech-card-header h3 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: var(--primary-dark);
+        }
+
+        .tech-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .tech-card.frontend .tech-badge {
+            background: var(--accent-light);
+            color: var(--accent);
+        }
+
+        .tech-category {
+            margin-bottom: 0.9rem;
+        }
+
+        .tech-category:last-child {
+            margin-bottom: 0;
+        }
+
+        .tech-category-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        .pill-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .tech-pill {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: var(--text-main);
+            font-size: 0.82rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .tech-pill span {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            margin-left: 3px;
+        }
+
+        /* Tabla de Roles */
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 1.25rem 0;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.94rem;
+        }
+
+        thead {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        th,
+        td {
+            padding: 0.95rem 1.2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .badge-role {
+            display: inline-block;
+            padding: 0.25rem 0.65rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+        }
+
+        .role-admin {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .role-recep {
+            background: #ccfbf1;
+            color: #115e59;
+        }
+
+        .role-medico {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .role-paciente {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        /* Tarjetas de Flujo de 3 Pasos */
+        .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin: 1.25rem 0;
+        }
+
+        .flow-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--accent);
+            border-radius: 10px;
+            padding: 1.35rem;
+        }
+
+        .flow-card h4 {
+            color: var(--primary-dark);
+            font-size: 1.05rem;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Callouts */
+        .callout-warning {
+            background: var(--warning-bg);
+            border-left: 4px solid var(--warning-border);
+            padding: 1.15rem 1.4rem;
+            border-radius: 0 10px 10px 0;
+            margin: 1.5rem 0;
+        }
+
+        .callout-warning strong {
+            color: var(--warning-text);
+            display: block;
+            margin-bottom: 0.3rem;
+            font-size: 0.98rem;
+        }
+
+        .callout-info {
+            background: var(--accent-light);
+            border-left: 4px solid var(--accent);
+            padding: 1.15rem 1.4rem;
+            border-radius: 0 10px 10px 0;
+            margin: 1.25rem 0;
+        }
+
+        /* Tarjetas para completar por compañeros */
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.2rem;
+        }
+
+        .todo-card {
+            background: var(--todo-bg);
+            border: 1.5px dashed var(--todo-border);
+            border-radius: 10px;
+            padding: 1.3rem;
+        }
+
+        .todo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+        }
+
+        .todo-header h4 {
+            color: var(--primary-dark);
+            font-size: 1.02rem;
+        }
+
+        .todo-tag {
+            font-size: 0.72rem;
+            background: #e2e8f0;
+            color: #475569;
+            padding: 0.2rem 0.55rem;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .todo-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Cierre de presentación */
+        .closing-box {
+            background: linear-gradient(to right, #f0f9ff, #e0f2fe);
+            border: 1px solid #bae6fd;
+            border-radius: 12px;
+            padding: 1.75rem 2rem;
+            margin-top: 1rem;
+        }
+
+        .closing-box h3 {
+            margin-top: 0;
+            color: var(--primary-dark);
+        }
+
+        .closing-box blockquote {
+            font-size: 1.05rem;
+            color: #0c4a6e;
+            font-style: italic;
+            border-left: 3px solid var(--primary);
+            padding-left: 1rem;
+            margin-top: 0.6rem;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                padding: 1.5rem;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+        }
+
+        @media print {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 0;
+                max-width: 100%;
+            }
+
+            section {
+                break-inside: avoid;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Barra lateral de navegación -->
+    <aside class="sidebar">
+        <div>
+            <div class="brand">
+                <span class="brand-tag">Documentación Técnica</span>
+                <h2>Portal de Salud Municipal</h2>
+                <p>Presentación de Arquitectura y Flujo Operativo</p>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#stack">1. Stack Tecnológico</a></li>
+                <li><a href="#seguridad">2. Seguridad y Roles (JWT)</a></li>
+                <li><a href="#flujo-agenda">3. Agendas y Excepciones</a></li>
+                <li><a href="#modulo-turnos">4. Operativa de Turnos</a></li>
+                <li><a href="#modulos-clinicos">5. Módulos Complementarios</a></li>
+                <li><a href="#cierre">6. Síntesis de Exposición</a></li>
+            </ul>
+        </div>
+        <div class="sidebar-footer">
+            <strong>Arquitectura Full-Stack:</strong><br>
+            MERN + TypeScript &bull; Validación con Zod &bull; Seguridad JWT
+        </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main-content">
+
+        <header class="hero">
+            <h1>Portal de Salud Municipal</h1>
+            <p>Explicación integral de la arquitectura tecnológica, seguridad basada en roles, gestión transaccional de
+                usuarios y flujo operativo entre horarios de atención, excepciones y turnos.</p>
+        </header>
+
+        <!-- SECCIÓN 1: STACK TECNOLÓGICO -->
+        <section id="stack">
+            <div class="section-header">
+                <div class="section-number">1</div>
+                <h2>Stack Tecnológico y Arquitectura del Proyecto</h2>
+            </div>
+            <p>El sistema está desarrollado bajo una arquitectura cliente-servidor desacoplada mediante API REST,
+                utilizando <strong>TypeScript</strong> de extremo a extremo para garantizar el tipado estático y la
+                mantenibilidad del código.</p>
+
+            <div class="tech-grid">
+                <!-- Tarjeta Backend -->
+                <div class="tech-card">
+                    <div class="tech-card-header">
+                        <h3>Backend (API REST)</h3>
+                        <span class="tech-badge">Node.js + Express</span>
+                    </div>
+
+                    <div class="tech-category">
+                        <div class="tech-category-title">Core y Base de Datos</div>
+                        <div class="pill-container">
+                            <div class="tech-pill">Node.js & TypeScript</div>
+                            <div class="tech-pill">Express <span>v5</span></div>
+                            <div class="tech-pill">MongoDB + Mongoose <span>v9</span></div>
+                            <div class="tech-pill">TSX / Nodemon</div>
+                        </div>
+                    </div>
+
+                    <div class="tech-category">
+                        <div class="tech-category-title">Seguridad y Autenticación</div>
+                        <div class="pill-container">
+                            <div class="tech-pill">JSON Web Token (JWT)</div>
+                            <div class="tech-pill">Bcrypt <span>(Hash de claves)</span></div>
+                            <div class="tech-pill">Helmet <span>(Cabeceras HTTP)</span></div>
+                            <div class="tech-pill">Express Rate Limit</div>
+                            <div class="tech-pill">CORS & Dotenv</div>
+                        </div>
+                    </div>
+
+                    <div class="tech-category">
+                        <div class="tech-category-title">Validación e Integración</div>
+                        <div class="pill-container">
+                            <div class="tech-pill">Zod <span>(Validación DTOs)</span></div>
+                            <div class="tech-pill">Axios</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tarjeta Frontend -->
+                <div class="tech-card frontend">
+                    <div class="tech-card-header">
+                        <h3>Frontend (SPA)</h3>
+                        <span class="tech-badge">React + Vite</span>
+                    </div>
+
+                    <div class="tech-category">
+                        <div class="tech-category-title">Core y Enrutamiento</div>
+                        <div class="pill-container">
+                            <div class="tech-pill">React <span>v19</span></div>
+                            <div class="tech-pill">TypeScript</div>
+                            <div class="tech-pill">Vite <span>v8</span></div>
+                            <div class="tech-pill">React Router DOM <span>v7</span></div>
+                        </div>
+                    </div>
+
+                    <div class="tech-category">
+                        <div class="tech-category-title">Formularios y Validación</div>
+                        <div class="pill-container">
+                            <div class="tech-pill">React Hook Form</div>
+                            <div class="tech-pill">Zod + Hookform Resolvers</div>
+                            <div class="tech-pill">Axios <span>(Cliente HTTP)</span></div>
+                        </div>
+                    </div>
+
+                    <div class="tech-category">
+                        <div class="tech-category-title">Interfaz de Usuario (UI/UX)</div>
+                        <div class="pill-container">
+                            <div class="tech-pill">Bootstrap <span>v5.3</span></div>
+                            <div class="tech-pill">React Bootstrap</div>
+                            <div class="tech-pill">React Icons</div>
+                            <div class="tech-pill">Sonner & React Hot Toast</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: SEGURIDAD Y ROLES -->
+        <section id="seguridad">
+            <div class="section-header">
+                <div class="section-number">2</div>
+                <h2>Arquitectura de Seguridad, Usuarios y Control de Acceso</h2>
+            </div>
+
+            <h3>Alta de Usuarios y Operaciones Transaccionales</h3>
+            <ul class="clean-list">
+                <li><strong>Recepcionistas:</strong> Su alta se realiza de forma manual y exclusiva por un usuario con
+                    rol <code>ADMIN</code>.</li>
+                <li><strong>Médicos y Pacientes (Alta Transaccional):</strong> Al registrar un nuevo médico o paciente
+                    en el sistema, el backend ejecuta una <strong>transacción atómica en Mongoose</strong> que crea
+                    simultáneamente su entidad clínica y su cuenta de usuario vinculada.</li>
+                <li><strong>Credenciales Iniciales:</strong> Se asigna el correo electrónico como identificador de
+                    acceso y el <strong>número de documento (DNI) como contraseña inicial</strong> (encriptada con
+                    <code>bcrypt</code>).</li>
+                <li><strong>Cambio Obligatorio de Contraseña:</strong> En el primer inicio de sesión, el sistema valida
+                    el indicador <code>debeCambiarPassword</code> y fuerza al usuario a actualizar su clave antes de
+                    habilitar la navegación.</li>
+            </ul>
+
+            <h3>Autenticación mediante JSON Web Token (JWT)</h3>
+            <div class="callout-info">
+                Al validar credenciales correctas, el servidor genera un <strong>JSON Web Token (JWT)</strong> firmado
+                digitalmente que encapsula la identidad y el <strong>rol</strong> del usuario. Este token viaja desde el
+                backend hacia el frontend y se adjunta mediante <code>Axios</code> en cada petición HTTP posterior,
+                asegurando la integridad de las rutas y los datos.
+            </div>
+
+            <h3>Matriz de Permisos Dinámicos por Rol</h3>
+            <p>A partir del rol decodificado en el JWT, <code>React Router</code> y los guards de ruta renderizan
+                dinámicamente las vistas autorizadas:</p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rol del Sistema</th>
+                            <th>Alcance y Permisos Habilitados</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge-role role-admin">ADMIN</span></td>
+                            <td>Control total del sistema: acceso a todos los módulos administrativos, configuración
+                                global y alta de usuarios recepcionistas.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge-role role-recep">RECEPCIONISTA</span></td>
+                            <td>Gestión operativa diaria: administración de turnos, agendas médicas, excepciones,
+                                pacientes, médicos, especialidades y obras sociales.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge-role role-medico">MEDICO</span></td>
+                            <td>Gestión clínica: bandeja de pacientes (por atender y atendidos), listado de pacientes,
+                                consulta de turnos, visualización de horarios e historial médico.</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge-role role-paciente">PACIENTE</span></td>
+                            <td>Portal autogestionado: consulta de turnos propios, solicitud de nuevos turnos y
+                                actualización de datos de perfil.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: HORARIOS Y EXCEPCIONES -->
+        <section id="flujo-agenda">
+            <div class="section-header">
+                <div class="section-number">3</div>
+                <h2>Configuración de Agendas y Gestión de Excepciones</h2>
+            </div>
+            <p><em>Acceso habilitado exclusivamente para los roles <code>ADMIN</code> y <code>RECEPCIONISTA</code>.</em>
+            </p>
+
+            <div class="flow-grid">
+                <div class="flow-card">
+                    <h4>Paso A: Horarios de Atención</h4>
+                    <ul class="clean-list">
+                        <li><strong>Bloques Recurrentes:</strong> Se selecciona un médico y se definen sus días
+                            laborables y franjas horarias (ej. lunes de 08:00 a 12:00 y de 17:00 a 20:00).</li>
+                        <li><strong>Generación de Slots:</strong> El sistema divide cada franja según la duración
+                            configurada (por defecto <strong>30 minutos</strong>), generando automáticamente los
+                            espacios disponibles.</li>
+                    </ul>
+                </div>
+
+                <div class="flow-card">
+                    <h4>Paso B: Módulo de Excepciones</h4>
+                    <ul class="clean-list">
+                        <li><strong>Bloqueos sin alterar la base:</strong> Permite registrar feriados o ausencias
+                            médicas mediante bloqueo <strong>total</strong> (día completo) o <strong>parcial</strong>
+                            (franja horaria).</li>
+                        <li><strong>Alerta de Reprogramación:</strong> Si existen turnos previos en el rango bloqueado,
+                            el sistema lista automáticamente los turnos afectados para contactar y reprogramar al
+                            paciente.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: MÓDULO DE TURNOS -->
+        <section id="modulo-turnos">
+            <div class="section-header">
+                <div class="section-number">4</div>
+                <h2>Módulo de Turnos: Operativa Diaria</h2>
+            </div>
+            <p><em>Acceso habilitado exclusivamente para los roles <code>ADMIN</code> y <code>RECEPCIONISTA</code>.</em>
+            </p>
+
+            <h3>Dashboard y Control del Listado</h3>
+            <ul class="clean-list">
+                <li><strong>Filtros y Vistas:</strong> Visualización de turnos del día, historial general, turnos
+                    pendientes históricos, búsqueda por fechas y disponibilidad mensual por médico.</li>
+                <li><strong>Gestión por Registro:</strong> Cada turno exhibe datos de paciente, médico, especialidad,
+                    fecha y hora, habilitando acciones para ver detalle, editar, reprogramar, eliminar o cancelar
+                    (protegido mediante un <strong>modal de confirmación previa</strong>).</li>
+                <li><strong>Acción "Atender":</strong> El botón para iniciar la atención médica se habilita únicamente
+                    en los turnos correspondientes a la fecha actual.</li>
+            </ul>
+
+            <h3>Flujos de Asignación de Turnos</h3>
+            <div class="flow-grid">
+                <div class="flow-card">
+                    <h4>1. Reserva Regular (Paso a Paso)</h4>
+                    <ul class="clean-list">
+                        <li>Selección de <strong>Especialidad</strong> (filtra profesionales).</li>
+                        <li>Ingreso al <strong>Calendario del Médico</strong> con días habilitados.</li>
+                        <li>Elección del <strong>Slot horario</strong> disponible (30 min).</li>
+                        <li>Vinculación del paciente registrado y confirmación.</li>
+                    </ul>
+                </div>
+
+                <div class="flow-card">
+                    <h4>2. Turno Urgente (Vía Rápida)</h4>
+                    <ul class="clean-list">
+                        <li>Diseñado para atención inmediata o demanda espontánea.</li>
+                        <li>Tras elegir especialidad y médico, un acceso rápido registra el turno ingresando solo
+                            <strong>nombre y DNI</strong>.</li>
+                        <li>Evita demoras por registro completo o inicio de sesión previo del paciente.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="callout-warning">
+                <strong>Regla de Negocio — Penalización por Ausentismo / Cancelación:</strong>
+                Si un paciente anula un turno <strong>más de 3 veces</strong>, el sistema aplica automáticamente una
+                restricción preventiva de <strong>15 días</strong>, período durante el cual queda bloqueado para
+                solicitar nuevos turnos.
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: MÓDULOS COMPLEMENTARIOS -->
+        <section id="modulos-clinicos">
+            <div class="section-header">
+                <div class="section-number">5</div>
+                <h2>Módulos Clínicos y Administrativos Complementarios</h2>
+            </div>
+            <p>Todos estos módulos implementan operaciones <strong>ABM con baja lógica</strong> (alta, consulta,
+                modificación y desactivación preservando la integridad histórica en MongoDB).</p>
+
+           <!-- 1. CONSULTA MÉDICA -->
+           <h3>1. Consulta Médica</h3>
+           <ul class="clean-list">
+           <li><strong>Acceso:</strong> Exclusivo para el rol <code>MEDICO</code>, desde el botón "Atender" del turno del día.</li>
+           <li><strong>Registro:</strong> Carga de motivo de consulta, diagnóstico, indicaciones y tratamiento. Al guardar, el turno pasa a estado "atendido".</li>
+           <li><strong>Edición:</strong> Permite corregir la consulta registrada. No permite eliminación física, para preservar la historia clínica.</li>
+           <li><strong>Validación:</strong> Solo se puede atender un turno de la fecha actual y que no haya sido atendido previamente.</li>
+         </ul>
+
+           <!-- 2. HISTORIAL MÉDICO -->
+           <h3>2. Historial Médico</h3>
+           <ul class="clean-list">
+           <li><strong>Visualización:</strong> Listado cronológico de todas las consultas del paciente, con fecha, profesional, especialidad y diagnóstico.</li>
+           <li><strong>Filtros:</strong> Búsqueda por fecha, por profesional y por especialidad.</li>
+           <li><strong>Acceso:</strong> Visible para <code>MEDICO</code> y <code>PACIENTE</code> (solo su propio historial), y para <code>ADMIN</code> con fines de auditoría.</li>
+           <li><strong>Trazabilidad:</strong> Al ser de solo lectura, garantiza que el historial no pueda ser alterado ni borrado.</li>
+          </ul>
+
+         <!-- 3. GESTIÓN DE PACIENTES -->
+         <h3>3. Gestión de Pacientes</h3>
+         <ul class="clean-list">
+         <li><strong>Alta:</strong> Registro de datos filiatorios (nombre, DNI, fecha de nacimiento, teléfono, obra social). Al crear el paciente se dispara la creación automática de su usuario de acceso.</li>
+         <li><strong>Modificación:</strong> Edición de datos personales y de cobertura.</li>
+         <li><strong>Baja Lógica:</strong> No se elimina el registro en MongoDB, se marca como <code>activo: false</code> para conservar sus turnos e historial.</li>
+         <li><strong>Acceso:</strong> Roles <code>ADMIN</code> y <code>RECEPCIONISTA</code>.</li>
+         </ul>
+
+          <!-- 4. ESPECIALIDADES MÉDICAS -->
+          <h3>4. Especialidades Médicas</h3>
+          <ul class="clean-list">
+          <li><strong>Catálogo:</strong> ABM de especialidades (Clínica Médica, Pediatría, Cardiología, Traumatología, etc.).</li>
+          <li><strong>Vinculación:</strong> Cada profesional se asocia a una o varias especialidades. Esa relación filtra los profesionales disponibles al reservar un turno.</li>
+          <li><strong>Baja Lógica:</strong> Al dar de baja una especialidad, se oculta del selector pero no se borran los turnos ya asociados.</li>
+          <li><strong>Acceso:</strong> Solo rol <code>ADMIN</code>.</li>
+          </ul>
+
+         <!-- 5. OBRAS SOCIALES -->
+         <h3>5. Obras Sociales</h3>
+         <ul class="clean-list">
+         <li><strong>Catálogo:</strong> ABM de coberturas (OSDE, PAMI, IAPOS, Swiss Medical, Particular, etc.).</li>
+         <li><strong>Vinculación:</strong> Cada paciente se asocia a una obra social en su ficha. Esa cobertura queda registrada en cada turno y consulta.</li>
+         <li><strong>Baja Lógica:</strong> Se marca como inactiva sin eliminar el registro, para no perder la cobertura histórica de los pacientes.</li>
+         <li><strong>Acceso:</strong> Solo rol <code>ADMIN</code>.</li>
+         </ul>
+
+         <h3>Flujos de Integración entre Módulos</h3>
+          <div class="flow-grid">
+          <div class="flow-card">
+          <h4>1. Alta de Paciente → Turno</h4>
+          <ul class="clean-list">
+           <li>Se crea el paciente y su usuario.</li>
+           <li>Se le asigna obra social.</li>
+           <li>Ya queda habilitado para reservar turno.</li>
+        </ul>
+        </div>
+            <div class="flow-card">
+              <h4>2. Turno → Consulta → Historial</h4>
+              <ul class="clean-list">
+              <li>Turno del día habilita "Atender".</li>
+              <li>El médico registra la consulta.</li>
+              <li>La consulta se suma automáticamente al Historial Médico.</li>
+             </ul>
+           </div>
+             <div class="flow-card">
+                 <h4>3. Especialidad → Profesional</h4>
+                 <ul class="clean-list">
+                 <li>Se elige Especialidad (filtra profesionales).</li>
+                 <li>Se elige Profesional y Calendario.</li>
+                 <li>Se elige slot de 30 min y se confirma.</li>
+                </ul>
+             </div>
+           </div>
+         </section>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 6: SÍNTESIS -->
+        <section id="cierre">
+            <div class="closing-box">
+                <h3>Síntesis de Cierre para la Presentación</h3>
+                <blockquote>
+                    "El Portal de Salud Municipal articula de extremo a extremo el ciclo de atención sanitaria sobre un
+                    stack moderno en TypeScript: garantiza la seguridad y segregación de funciones mediante JWT, Zod y
+                    altas transaccionales en MongoDB; optimiza la oferta médica con agendas dinámicas en bloques de 30
+                    minutos y control de excepciones; y agiliza la demanda diaria en recepción tanto para turnos
+                    programados como urgencias, manteniendo reglas de negocio claras contra el ausentismo."
+                </blockquote>
+            </div>
+        </section>
+
+    </main>
+
+</body>
+
+</html>
